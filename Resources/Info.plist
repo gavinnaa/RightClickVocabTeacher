@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh-Hans</string>
+	<key>CFBundleDisplayName</key>
+	<string>右键英语词汇老师</string>
+	<key>CFBundleExecutable</key>
+	<string>RightClickVocabTeacher</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.baiyekun.RightClickVocabTeacher</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>RightClickVocabTeacher</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>查释义并朗读</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>lookupSelectedText</string>
+			<key>NSPortName</key>
+			<string>RightClickVocabTeacher</string>
+			<key>NSRequiredContext</key>
+			<dict>
+				<key>NSServiceCategory</key>
+				<string>public.text</string>
+				<key>NSTextScript</key>
+				<string>Latn</string>
+				<key>NSWordLimit</key>
+				<integer>6</integer>
+			</dict>
+			<key>NSReturnTypes</key>
+			<array/>
+			<key>NSSendTypes</key>
+			<array>
+				<string>NSStringPboardType</string>
+				<string>public.utf8-plain-text</string>
+				<string>public.text</string>
+			</array>
+			<key>NSServiceDescription</key>
+			<string>查询选中的英文单词或短语，并使用 Apple 系统语音朗读。</string>
+			<key>NSTimeout</key>
+			<string>30000</string>
+		</dict>
+	</array>
+</dict>
+</plist>
