@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "RightClickVocabTeacher",
+  "version": "1.0.0",
+  "description": "在浏览器右键菜单里调用 macOS 右键英语词汇老师查询并朗读选中的英文单词。",
+  "permissions": [
+    "contextMenus",
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
