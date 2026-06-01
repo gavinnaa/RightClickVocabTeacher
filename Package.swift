@@ -23,7 +23,10 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RightClickVocabTeacherCore"
+            name: "RightClickVocabTeacherCore",
+            resources: [
+                .process("Resources")
+            ]
         ),
         .target(
             name: "RightClickVocabTeacherAppSupport",

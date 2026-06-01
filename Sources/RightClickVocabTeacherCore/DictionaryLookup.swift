@@ -3,22 +3,38 @@ import CoreServices
 
 public struct LookupResult: Equatable, Sendable {
     public let query: String
+    public let lookupTerm: String
     public let definition: String
+    public let sourceName: String
 
-    public init(query: String, definition: String) {
+    public init(
+        query: String,
+        definition: String,
+        lookupTerm: String? = nil,
+        sourceName: String = "系统词典"
+    ) {
         self.query = query
+        self.lookupTerm = lookupTerm ?? query
         self.definition = definition
+        self.sourceName = sourceName
     }
 }
 
 public enum LookupError: Error, Equatable, LocalizedError, Sendable {
     case noDefinition(String)
+    case noDefinitionWithSuggestions(query: String, suggestions: [LookupSuggestion])
     case dictionaryUnavailable(String)
 
     public var errorDescription: String? {
         switch self {
         case .noDefinition(let query):
             "系统词典没有找到“\(query)”的释义。"
+        case .noDefinitionWithSuggestions(let query, let suggestions):
+            if suggestions.isEmpty {
+                "系统词典没有找到“\(query)”的释义，也没有找到足够相近的候选词。"
+            } else {
+                "系统词典没有找到“\(query)”的释义。可以试试下面的相近词。"
+            }
         case .dictionaryUnavailable(let reason):
             "系统词典暂时不可用：\(reason)"
         }
