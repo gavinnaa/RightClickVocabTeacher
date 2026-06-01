@@ -5,7 +5,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh-Hans</string>
 	<key>CFBundleDisplayName</key>
-	<string>右键英语词汇老师</string>
+	<string>词闪</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundleExecutable</key>
 	<string>RightClickVocabTeacher</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>RightClickVocabTeacher</string>
+	<string>词闪</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -33,8 +35,6 @@
 	<string>1</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
-	<key>LSUIElement</key>
-	<true/>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSServices</key>
@@ -67,7 +67,7 @@
 				<string>public.text</string>
 			</array>
 			<key>NSServiceDescription</key>
-			<string>查询选中的英文单词或短语，并使用 Apple 系统语音朗读。</string>
+			<string>用词闪查询选中的英文单词或短语，并使用 Apple 系统语音朗读。</string>
 			<key>NSTimeout</key>
 			<string>30000</string>
 		</dict>
