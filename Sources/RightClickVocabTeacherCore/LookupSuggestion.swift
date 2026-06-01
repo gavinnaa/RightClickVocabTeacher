@@ -346,13 +346,16 @@ public final class LocalSuggestionProvider: SuggestionProviding, @unchecked Send
 
 public struct LookupEngine: LookupEngining {
     private let dictionaryLookup: any DictionaryLooking
+    private let enhancedLexicon: any EnhancedLexiconLooking
     private let suggestionProvider: any SuggestionProviding
 
     public init(
         dictionaryLookup: any DictionaryLooking = DictionaryLookup(),
+        enhancedLexicon: any EnhancedLexiconLooking = BundledEnhancedLexicon(),
         suggestionProvider: any SuggestionProviding = LocalSuggestionProvider()
     ) {
         self.dictionaryLookup = dictionaryLookup
+        self.enhancedLexicon = enhancedLexicon
         self.suggestionProvider = suggestionProvider
     }
 
@@ -360,6 +363,10 @@ public struct LookupEngine: LookupEngining {
         do {
             return try dictionaryLookup.lookup(input)
         } catch LookupError.noDefinition {
+            if let enhancedResult = enhancedLookupResult(for: input.query, originalQuery: input.query) {
+                return enhancedResult
+            }
+
             return try lookupWordFormCandidates(for: input, history: history)
         } catch {
             throw error
@@ -397,6 +404,9 @@ public struct LookupEngine: LookupEngining {
                     sourceName: result.sourceName
                 )
             } catch LookupError.noDefinition {
+                if let enhancedResult = enhancedLookupResult(for: candidate, originalQuery: input.query) {
+                    return enhancedResult
+                }
                 continue
             }
         }
@@ -409,6 +419,19 @@ public struct LookupEngine: LookupEngining {
         throw LookupError.noDefinitionWithSuggestions(
             query: input.query,
             suggestions: suggestions
+        )
+    }
+
+    private func enhancedLookupResult(for query: String, originalQuery: String) -> LookupResult? {
+        guard let entry = enhancedLexicon.lookup(query) else {
+            return nil
+        }
+
+        return LookupResult(
+            query: originalQuery,
+            definition: entry.lookupResultDefinition,
+            lookupTerm: entry.term,
+            sourceName: entry.sourceName
         )
     }
 }

@@ -16,6 +16,7 @@ struct LookupEngineTests {
     func fallsBackToHeadwordDefinition() throws {
         let engine = LookupEngine(
             dictionaryLookup: FakeDictionary(definitions: ["patient": "A person receiving medical care."]),
+            enhancedLexicon: EmptyEnhancedLexicon(),
             suggestionProvider: LocalSuggestionProvider(
                 lexiconProvider: StaticLexiconProvider(words: ["patient", "patients"])
             )
@@ -33,6 +34,7 @@ struct LookupEngineTests {
     func returnsSuggestionsWhenNoDefinitionIsFound() throws {
         let engine = LookupEngine(
             dictionaryLookup: FakeDictionary(definitions: [:]),
+            enhancedLexicon: EmptyEnhancedLexicon(),
             suggestionProvider: LocalSuggestionProvider(
                 lexiconProvider: StaticLexiconProvider(words: ["patient", "patience", "pattern"])
             )
@@ -46,6 +48,32 @@ struct LookupEngineTests {
             #expect(query == "patints")
             #expect(suggestions.map(\.term).contains("patient"))
         }
+    }
+
+    @Test("falls back to the enhanced local lexicon before suggestions")
+    func fallsBackToEnhancedLocalLexicon() throws {
+        let engine = LookupEngine(
+            dictionaryLookup: FakeDictionary(definitions: [:]),
+            enhancedLexicon: StaticEnhancedLexicon(entries: [
+                EnhancedLexiconEntry(
+                    term: "neuroplasticity",
+                    partOfSpeech: "noun",
+                    englishDefinition: "The brain's ability to reorganize neural connections.",
+                    chineseDefinition: "神经可塑性。"
+                )
+            ]),
+            suggestionProvider: LocalSuggestionProvider(
+                lexiconProvider: StaticLexiconProvider(words: ["neuroplasticity"])
+            )
+        )
+        let input = try TextNormalizer.normalizeSelection("neuroplasticity")
+
+        let result = try engine.lookup(input, history: [])
+
+        #expect(result.query == "neuroplasticity")
+        #expect(result.lookupTerm == "neuroplasticity")
+        #expect(result.sourceName == "内置增强词库")
+        #expect(result.definition.contains("神经可塑性"))
     }
 
     @Test("ranks history suggestions ahead of lexicon matches")
@@ -67,6 +95,36 @@ struct LookupEngineTests {
 
 @Suite("Online dictionary parsers")
 struct OnlineDictionaryParserTests {
+    @Test("parses enhanced lexicon TSV entries")
+    func parsesEnhancedLexiconTSVEntries() throws {
+        let entries = BundledEnhancedLexicon.parseTSV("""
+        # comment
+        neuroplasticity	neural plasticity	noun	The brain can reorganize itself.	神经可塑性。	Practice changes the brain.	Test Source
+        """)
+
+        let entry = try #require(entries.first)
+
+        #expect(entry.term == "neuroplasticity")
+        #expect(entry.aliases == ["neural plasticity"])
+        #expect(entry.partOfSpeech == "noun")
+        #expect(entry.lookupResultDefinition.contains("Test Source"))
+    }
+
+    @Test("loads the bundled enhanced lexicon resource")
+    func loadsBundledEnhancedLexiconResource() throws {
+        let entry = try #require(BundledEnhancedLexicon().lookup("neuroplasticity"))
+
+        #expect(entry.chineseDefinition.contains("神经可塑性"))
+    }
+
+    @Test("loads generated WordNet entries")
+    func loadsGeneratedWordNetEntries() throws {
+        let entry = try #require(BundledEnhancedLexicon().lookup("absquatulate"))
+
+        #expect(entry.sourceName == "Princeton WordNet 3.0")
+        #expect(entry.englishDefinition.contains("run away"))
+    }
+
     @Test("parses Datamuse definitions")
     func parsesDatamuseDefinitions() throws {
         let data = Data("""
@@ -155,5 +213,33 @@ private struct StaticLexiconProvider: LexiconProviding {
 
     func words() -> [String] {
         entries
+    }
+}
+
+private struct EmptyEnhancedLexicon: EnhancedLexiconLooking {
+    func lookup(_ query: String) -> EnhancedLexiconEntry? {
+        nil
+    }
+
+    func words() -> [String] {
+        []
+    }
+}
+
+private struct StaticEnhancedLexicon: EnhancedLexiconLooking {
+    let entriesByKey: [String: EnhancedLexiconEntry]
+
+    init(entries: [EnhancedLexiconEntry]) {
+        self.entriesByKey = Dictionary(uniqueKeysWithValues: entries.map { entry in
+            (entry.term, entry)
+        })
+    }
+
+    func lookup(_ query: String) -> EnhancedLexiconEntry? {
+        entriesByKey[query.lowercased()]
+    }
+
+    func words() -> [String] {
+        Array(entriesByKey.keys)
     }
 }

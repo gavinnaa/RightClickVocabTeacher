@@ -43,9 +43,16 @@ import RightClickVocabTeacherCore
         let windowController = ResultWindowController()
         let speechService = SpeechService()
         let vocabularyStore = VocabularyStore()
-        let suggestionProvider = LocalSuggestionProvider()
+        let enhancedLexicon = BundledEnhancedLexicon()
+        let suggestionProvider = LocalSuggestionProvider(
+            lexiconProvider: CompositeLexiconProvider([
+                SystemLexiconProvider(),
+                enhancedLexicon
+            ])
+        )
         let lookupEngine = LookupEngine(
             dictionaryLookup: DictionaryLookup(),
+            enhancedLexicon: enhancedLexicon,
             suggestionProvider: suggestionProvider
         )
         let onlineLookup = OnlineDictionaryLookup()
